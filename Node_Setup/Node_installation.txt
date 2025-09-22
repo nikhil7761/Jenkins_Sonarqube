@@ -1,0 +1,10 @@
+For Installtion Node 
+1.windows server
+
+
+1.java17 required install on windows
+
+2.Follow_screenshot
+
+3.curl.exe -sO http://20.197.46.149:8080/jnlpJars/agent.jar
+java -jar agent.jar -url http://20.197.46.149:8080/ -secret c71a01bea837035c41be9b5445d7ccbb7333289aaad991feee4f1d0f1b52eed8 -name "linux_server" -webSocket -workDir "/home/jenkins"

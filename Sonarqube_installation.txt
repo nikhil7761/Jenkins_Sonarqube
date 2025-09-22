@@ -1,0 +1,29 @@
+sudo apt update && sudo apt upgrade -y
+
+sudo apt install openjdk-17-jdk -y
+
+java -version
+
+sudo adduser sonar
+
+sudo passwd sonar
+sudo usermod -aG sudo sonar
+
+sudo apt install postgresql postgresql-contrib -y
+
+sudo -i -u postgres
+
+createuser sonaruser -P
+# (Set a password when asked)
+
+createdb sonarqube -O sonaruser
+
+
+cd /opt
+sudo wget https://binaries.sonarsource.com/Distribution/sonarqube/sonarqube-25.9.0.112764.zip
+
+
+sudo apt install unzip -y
+
+
+

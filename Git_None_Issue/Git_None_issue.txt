@@ -1,0 +1,11 @@
+plugins
+Git plugins
+GitHub Plugin
+GitHub Integration plugin
+
+repo access
+admin:repohook
+
+1.Git install on the windows NOT Required on the linux already present
+
+2.Config global tool add git and also it path 

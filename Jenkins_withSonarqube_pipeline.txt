@@ -1,0 +1,92 @@
+pipeline {
+    agent none
+
+    environment {
+        DEPLOY_PATH = 'C:\\inetpub\\wwwroot\\Reactapp'
+        SONARQUBE_SERVER = 'Sonar'  // SonarQube server configured in Jenkins
+    }
+
+    stages {
+        // ---------------- Checkout & Build on Windows ----------------
+        stage('Checkout & Build') {
+            agent { label 'IIS_Server' }
+
+            stages {
+                stage('Checkout') {
+                    steps {
+                        // Advanced checkout with GitSCM (Declarative Pipeline)
+                        checkout([$class: 'GitSCM',
+                            branches: [[name: '*/main']],
+                            doGenerateSubmoduleConfigurations: false,
+                            extensions: [],
+                            userRemoteConfigs: [[
+                                url: 'https://github.com/nikhil7761/React_Applicationsimple.git'
+                                // No credentials needed for public repo
+                            ]]
+                        ])
+
+                        // Stash source code for Linux SonarQube stage
+                        stash name: 'source', includes: '**/*'
+                    }
+                }
+
+                stage('Install Dependencies') {
+                    steps { bat 'npm install' }
+                }
+
+                stage('Build React App') {
+                    steps { bat 'npm run build' }
+                }
+            }
+        }
+
+        // ---------------- SonarQube Scan on Linux ----------------
+        stage('SonarQube Analysis') {
+            agent { label 'linux' }
+
+            steps {
+                // Unstash source from Windows node instead of cloning
+                unstash 'source'
+
+                withSonarQubeEnv('Sonar') {
+                    sh '''
+                        sonar-scanner \
+                        -Dsonar.projectKey=React \
+                        -Dsonar.sources=src \
+                        -Dsonar.host.url=$SONAR_HOST_URL \
+                        -Dsonar.login=$SONAR_AUTH_TOKEN
+                    '''
+                }
+            }
+        }
+
+        // ---------------- Quality Gate ----------------
+        stage('Quality Gate') {
+            agent { label 'linux' }
+            steps {
+                timeout(time: 5, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
+                }
+            }
+        }
+
+        // ---------------- Deploy to IIS on Windows ----------------
+        stage('Deploy to IIS') {
+            agent { label 'IIS_Server' }
+            steps {
+                script {
+                    bat """
+                        if exist "%DEPLOY_PATH%" rmdir /S /Q "%DEPLOY_PATH%"
+                        mkdir "%DEPLOY_PATH%"
+                        xcopy build "%DEPLOY_PATH%" /E /I /Y
+                    """
+                }
+            }
+        }
+    }
+
+    post {
+        always { echo 'Pipeline finished.' }
+        failure { echo 'Pipeline failed! Check logs.' }
+    }
+}
