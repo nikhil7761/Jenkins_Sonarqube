@@ -1,0 +1,2 @@
+1.installation sonarqube on the server
+2.Another on jennkins required the sonarscanner
